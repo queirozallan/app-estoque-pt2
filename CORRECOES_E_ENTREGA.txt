@@ -1,0 +1,19 @@
+PROJETO APP ESTOQUE - ARQUITETURA CAMADAS UI E DADOS (VIEWMODEL + REPOSITORY + DATA SOURCES)
+
+O que foi implementado:
+1. Camada de Dados (Data Sources + Repository):
+   - data/local/ProdutoLocalDataSource.kt: encapsula o acesso ao Room (ProdutoDao) usando Coroutines (Dispatchers.IO) e Flow.
+   - data/remote/ProdutoRemoteDataSource.kt: encapsula o acesso ao Retrofit (ApiService) usando Coroutines (Dispatchers.IO).
+   - data/repository/ProdutoRepository.kt: coordena os dois Data Sources (Local e Remoto) e expõe os dados para a camada de UI.
+
+2. Camada de UI (UiState + ViewModel + Compose):
+   - ui/EstoqueUiState.kt: representa o estado único e imutável das telas (listas, carregamento e mensagens de erro).
+   - ui/EstoqueViewModel.kt: recebe o ProdutoRepository via Factory, gerencia as coroutines em viewModelScope e expõe StateFlow<EstoqueUiState>.
+   - ui/screens/TelaEstoqueLocal.kt e ui/screens/TelaCatalogoExterno.kt: observam o uiState via collectAsState().
+   - MainActivity.kt: instancia AppDatabase, ProdutoLocalDataSource, ProdutoRemoteDataSource e ProdutoRepository e injeta no EstoqueViewModel.
+
+Requisitos atendidos:
+- Tela 1: Consulta ao Estoque Local (Room), tabela tabela_estoque.
+- Tela 2: Consulta ao Catálogo Externo (Retrofit), endpoint GET https://dummyjson.com/products.
+- Apenas telas de consulta (sem cadastro ou atualização de dados).
+- Arquitetura seguindo o guia oficial do Android (UI Layer com ViewModel + StateFlow e Data Layer com Repository + Local/Remote Data Sources).
